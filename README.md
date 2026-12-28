@@ -1,4 +1,7 @@
 
+
+Run `python subnet_analyzer.py 192.0.2.7 24 --text` for an offline example with Python 3.13. Install matplotlib and omit `--text` for the chart. Run `python -m unittest discover -s tests` to check boundary cases.
+
 # Networking & Cybersecurity Tools
 
 A collection of Python scripts designed to automate networking tasks and visualize core IT concepts. This repository is part of my journey as a BCA student specializing in Cybersecurity.

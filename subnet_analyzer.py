@@ -1,14 +1,22 @@
+"""Offline IPv4 bit layout for classroom use."""
+import argparse
+from ipaddress import IPv4Address, IPv4Network
 
-import matplotlib.pyplot as plt
 
 def ip_to_binary(ip_add):
-    octets = ip_add.split(".")
-    binary_ip = []
-    for octet in octets:
-        binary_ip.append(bin(int(octet))[2:].zfill(8))  # convert to 8-bit binary
-    return ".".join(binary_ip)
+    return ".".join(f"{octet:08b}" for octet in IPv4Address(ip_add).packed)
+
+
+def describe(address, prefix):
+    if not 0 <= prefix <= 32:
+        raise ValueError("CIDR must be between 0 and 32")
+    network = IPv4Network((IPv4Address(address), prefix), strict=False)
+    return {"network": str(network), "binary": ip_to_binary(address),
+            "network_bits": prefix, "host_bits": 32 - prefix}
+
 
 def visualize_subnet(binary_ip, user_cidr):
+    import matplotlib.pyplot as plt
     clean_binary = binary_ip.replace(".", "")
     colors = []
     for i in range(32):
@@ -28,15 +36,27 @@ def visualize_subnet(binary_ip, user_cidr):
     plt.axis('off')
     plt.show()
 
-# Main program
-user_ip = input("Enter an IP Address (e.g. 192.168.1.1): ")
-user_cidr = int(input("Enter CIDR (e.g. 24): "))
-binary_ip = ip_to_binary(user_ip)
 
-print(f"\nTarget IP: {user_ip}")
-print(f"Binary Version: {binary_ip}")
-print(f"Network Bits: {user_cidr}")
-print(f"Host Bits: {32 - user_cidr}")
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("address", nargs="?")
+    parser.add_argument("prefix", nargs="?", type=int)
+    parser.add_argument("--text", action="store_true", help="skip the optional chart")
+    args = parser.parse_args()
+    try:
+        address = args.address or input("IPv4 address: ").strip()
+        prefix = args.prefix if args.prefix is not None else int(input("CIDR: "))
+        info = describe(address, prefix)
+    except (ValueError, EOFError) as exc:
+        parser.error(str(exc))
+    for key, value in info.items():
+        print(f"{key}: {value}")
+    if not args.text:
+        try:
+            visualize_subnet(info["binary"], prefix)
+        except ImportError:
+            parser.error("Install matplotlib for charts or use --text")
 
-visualize_subnet(binary_ip, user_cidr)
 
+if __name__ == "__main__":
+    main()
