@@ -15,4 +15,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+      - run: python -m pip install ".[charts]"
       - run: python -m unittest discover -s tests
+      - name: Check the installed CLI outside the source tree
+        run: |
+          cd "$RUNNER_TEMP"
+          subnet-map 192.0.2.5 24 --text | grep -F '192.0.2.0/24'
+          subnet-map 192.0.2.5 24 --png chart.png
+          test -s chart.png

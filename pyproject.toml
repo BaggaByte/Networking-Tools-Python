@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "baggabyte-subnet"
+version = "0.1.0"
+requires-python = ">=3.11"
+description = "Offline IPv4 subnet visualization"
+
+[project.optional-dependencies]
+charts = ["matplotlib>=3.9,<4"]
+
+[project.scripts]
+subnet-map = "subnet_analyzer:main"
+
+[tool.setuptools]
+py-modules = ["subnet_analyzer"]

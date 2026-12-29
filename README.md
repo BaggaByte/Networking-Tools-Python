@@ -1,4 +1,6 @@
+## Offline installation
 
+Install with python -m pip install ".[charts]" and run subnet-map 192.0.2.7 24 --png chart.png on a headless machine. The output must be a new path. For a standard-library-only runtime install with python -m pip install . and use --text. The package includes only the offline calculator.
 
 Run `python subnet_analyzer.py 192.0.2.7 24 --text` for an offline example with Python 3.13. Install matplotlib and omit `--text` for the chart. Run `python -m unittest discover -s tests` to check boundary cases.
 
